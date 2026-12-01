@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZAP + EVOLVE: try the plugin</title>
 <meta name="description" content="ZAP + EVOLVE guitar plugin by PVLSE LAB: prototype screen. Turn the knobs, flip the stage switch, press the footswitch.">
+<link rel="preload" as="image" href="elec/A3_tB_l2_z3.webp" fetchpriority="high">
+<link rel="preload" as="image" href="elec/A3_tB_l1_z3.webp" fetchpriority="high">
 <style>
 :root{--bg:#E6E3DE;--muted:#57534B;--focus:#8A600C}
 [hidden]{display:none!important}
@@ -101,6 +103,9 @@ body{background:var(--bg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Robot
 <script>
 window.tx = function(ko, en){ return en; };
 window.__reserve = function(){ var h = document.getElementById('hint'); return 32 + 12 + (h ? h.offsetHeight : 20) + 2; };
+(function(){ var h = document.getElementById('hint'), t = h.textContent; h.textContent = 'Loading the electricity…';
+  var iv = setInterval(function(){ var z = window.__zp; if(!z) return;
+    for(var k in z.IMG){ if(k.indexOf('elec/') === 0 && z.IMG[k].ok){ h.textContent = t; clearInterval(iv); return; } } }, 250); })();
 </script>
 <script src="modebar-2221.js"></script>
 <script>
@@ -180,7 +185,7 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
   function resize(){ if(!L) return; var W = L.panel[0], H = L.panel[1], col = stageEl.parentNode.clientWidth - 2*parseFloat(getComputedStyle(stageEl.parentNode).paddingLeft || 0), w = Math.min(col, W);
     w = Math.min(w, Math.max(160, (window.innerHeight - window.__reserve())*W/H));
     stageEl.style.width = Math.floor(w) + 'px';
-    var dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(w*dpr), ph = Math.round(w*H/W*dpr);
+    var dpr = Math.min(3, window.devicePixelRatio || 1), pw = Math.round(w*dpr), ph = Math.round(w*H/W*dpr);
     if(cvB.width !== pw || cvB.height !== ph){ cvB.width = cvL.width = pw; cvB.height = cvL.height = ph; }
     sc = pw/W; baseDirty = true; dirty = true; }
   function drawBase(){ var o = IMG[L.plate]; bx.setTransform(1, 0, 0, 1, 0, 0); bx.fillStyle = '#1A1714'; bx.fillRect(0, 0, cvB.width, cvB.height);
@@ -318,13 +323,13 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
   window.__zp = {IMG:IMG, S:S, cur:cur, layout:function(){ return L; }, draw:function(){ draw(Math.max(0, frame)); }};   /* for checking in the console */
   function start(){
     Promise.all(['layout.json', 'elec.json', 'modebar_live.json'].map(function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); }))
-      .then(function(a){ LAY = a[0]; EL = a[1]; MBD = a[2];
+      .then(function(a){ LAY = a[0]; EL = a[1]; MBD = a[2]; mix(S.stage).forEach(function(e){ load(e.src, true); });
         ['knob_level', 'knob_zap', 'knob_tone', 'ptr_level', 'ptr_zap', 'ptr_tone', 'cap_level', 'cap_zap', 'cap_tone', 'sw_slot', 'sw_ball'].forEach(function(n){ load(n + '.webp'); });
         for(var i = 1; i <= 3; i++) ['shadow', 'coin', 'glow', S.bird === '2d' ? 'bird' : 'bird_' + S.bird, 'eye', 'light'].forEach(function(n){ load('coin/A' + i + '_' + n + '.webp'); });
         var off = new Image(), full = new Image(), n = 2; [off, full].forEach(function(im){ im.onload = function(){ if(--n === 0 && window.ModeBar){ MB = window.ModeBar(MBD, {bg:BG, off:off, full:full}); dirty = true; } }; });
         off.src = 'live_bolt_off.png'; full.src = 'live_bolt_full.png';
         bind(); setLayout(); sync(); mix(S.stage).forEach(function(e){ load(e.src, true); });
-        setTimeout(prefetch, 800); 
+        (function wait(){ var need = mix(S.stage); if(need.every(function(e){ return IMG[e.src] && (IMG[e.src].ok || IMG[e.src].err); })) prefetch(); else setTimeout(wait, 250); })(); 
         requestAnimationFrame(function(t){ last = t; tick(t); }); })
       .catch(function(err){ document.getElementById('stageNote').textContent = T('불러오기 실패: ', 'Could not load: ') + err.message; });
   }

@@ -1,0 +1,449 @@
+{
+ "layouts": {
+  "P_keep": {
+   "name": "P_keep",
+   "mode_bar": true,
+   "panel": [
+    754.0,
+    1307.0
+   ],
+   "plate": "plate_P_keep.jpg",
+   "plate_px": [
+    1508,
+    2614
+   ],
+   "coin_px": 154.0,
+   "coins": [
+    [
+     134.5,
+     979.0
+    ],
+    [
+     377.0,
+     979.0
+    ],
+    [
+     619.5,
+     979.0
+    ]
+   ],
+   "gaps": {
+    "top": 62.0,
+    "words_to_bar": 54.5,
+    "bar_to_tone": 54.5,
+    "ring_to_coins": 54.5,
+    "coins_to_footswitch": 54.5,
+    "bottom": 62.0
+   },
+   "y": {
+    "top_ring": 62.0,
+    "words_bottom": 316.5,
+    "tone_word_top": 598.0,
+    "tone_ring_bottom": 847.5,
+    "coin_top": 902.0,
+    "coin_bottom": 1056.0,
+    "footswitch_top": 1110.5,
+    "footswitch_bottom": 1245.0
+   },
+   "knobs": {
+    "level": {
+     "x": 134.5,
+     "y": 168.5,
+     "half": 96.0,
+     "baked_deg": -2.45,
+     "r": 90.3
+    },
+    "zap": {
+     "x": 619.5,
+     "y": 169.0,
+     "half": 96.0,
+     "baked_deg": 90.22,
+     "r": 90.2
+    },
+    "tone": {
+     "x": 377.0,
+     "y": 741.5,
+     "half": 96.0,
+     "baked_deg": -0.3,
+     "r": 88.8
+    }
+   },
+   "switch": {
+    "x": 320.0,
+    "ball_y": [
+     108.5,
+     164.75,
+     223.0
+    ],
+    "ball_r": 18.6,
+    "ball_half": 22.0,
+    "ball_baked_y": 223.0,
+    "slot": [
+     299.0,
+     201.0,
+     341.0,
+     245.0
+    ],
+    "hit": [
+     288.0,
+     80.0,
+     462.5,
+     259.5
+    ]
+   },
+   "footswitch": {
+    "x": 376.7,
+    "y": 1177.5,
+    "r": 67.5
+   },
+   "source": "Z1 nobar_options.build() numbers: prototype/_render/nobar_P_keep.json",
+   "modebar": {
+    "L": [
+     -4.5,
+     69.5
+    ],
+    "T": [
+     -2.0,
+     69.5
+    ],
+    "Z": [
+     -0.5,
+     69.5
+    ],
+    "frame_y": [
+     371.0,
+     543.5
+    ]
+   }
+  },
+  "P_nobar": {
+   "name": "P_nobar",
+   "mode_bar": false,
+   "panel": [
+    754.0,
+    1080.0
+   ],
+   "plate": "plate_P_nobar.jpg",
+   "plate_px": [
+    1508,
+    2160
+   ],
+   "coin_px": 154.0,
+   "coins": [
+    [
+     134.5,
+     752.0
+    ],
+    [
+     377.0,
+     752.0
+    ],
+    [
+     619.5,
+     752.0
+    ]
+   ],
+   "gaps": {
+    "top": 62.0,
+    "words_to_tone": 54.5,
+    "ring_to_coins": 54.5,
+    "coins_to_footswitch": 54.5,
+    "bottom": 62.0
+   },
+   "y": {
+    "top_ring": 62.0,
+    "words_bottom": 316.5,
+    "tone_word_top": 371.0,
+    "tone_ring_bottom": 620.5,
+    "coin_top": 675.0,
+    "coin_bottom": 829.0,
+    "footswitch_top": 883.5,
+    "footswitch_bottom": 1018.0
+   },
+   "knobs": {
+    "level": {
+     "x": 134.5,
+     "y": 168.5,
+     "half": 96.0,
+     "baked_deg": -2.45,
+     "r": 90.3
+    },
+    "zap": {
+     "x": 619.5,
+     "y": 169.0,
+     "half": 96.0,
+     "baked_deg": 90.22,
+     "r": 90.2
+    },
+    "tone": {
+     "x": 377.0,
+     "y": 514.5,
+     "half": 96.0,
+     "baked_deg": -0.3,
+     "r": 88.8
+    }
+   },
+   "switch": {
+    "x": 320.0,
+    "ball_y": [
+     108.5,
+     164.75,
+     223.0
+    ],
+    "ball_r": 18.6,
+    "ball_half": 22.0,
+    "ball_baked_y": 223.0,
+    "slot": [
+     299.0,
+     201.0,
+     341.0,
+     245.0
+    ],
+    "hit": [
+     288.0,
+     80.0,
+     462.5,
+     259.5
+    ]
+   },
+   "footswitch": {
+    "x": 376.7,
+    "y": 950.5,
+    "r": 67.5
+   },
+   "source": "Z1 nobar_options.build() numbers: prototype/_render/nobar_P_nobar.json"
+  },
+  "v4c_keep": {
+   "name": "v4c_keep",
+   "mode_bar": true,
+   "panel": [
+    754.0,
+    1143.0
+   ],
+   "plate": "plate_v4c_keep.jpg",
+   "plate_px": [
+    1508,
+    2286
+   ],
+   "coin_px": 128.0,
+   "coins": [
+    [
+     134.5,
+     876.5
+    ],
+    [
+     377.0,
+     876.5
+    ],
+    [
+     619.5,
+     876.5
+    ]
+   ],
+   "gaps": {
+    "top": 34.0,
+    "words_to_bar": 34.0,
+    "bar_to_tone": 34.0,
+    "ring_to_coins": 34.0,
+    "coins_to_footswitch": 34.0,
+    "bottom": 34.0
+   },
+   "y": {
+    "top_ring": 34.0,
+    "words_bottom": 288.5,
+    "tone_word_top": 529.0,
+    "tone_ring_bottom": 778.5,
+    "coin_top": 812.5,
+    "coin_bottom": 940.5,
+    "footswitch_top": 974.5,
+    "footswitch_bottom": 1109.0
+   },
+   "knobs": {
+    "level": {
+     "x": 134.5,
+     "y": 140.5,
+     "half": 96.0,
+     "baked_deg": -2.45,
+     "r": 90.3
+    },
+    "zap": {
+     "x": 619.5,
+     "y": 141.0,
+     "half": 96.0,
+     "baked_deg": 90.22,
+     "r": 90.2
+    },
+    "tone": {
+     "x": 377.0,
+     "y": 672.5,
+     "half": 96.0,
+     "baked_deg": -0.3,
+     "r": 88.8
+    }
+   },
+   "switch": {
+    "x": 320.0,
+    "ball_y": [
+     80.5,
+     136.75,
+     195.0
+    ],
+    "ball_r": 18.6,
+    "ball_half": 22.0,
+    "ball_baked_y": 195.0,
+    "slot": [
+     299.0,
+     173.0,
+     341.0,
+     217.0
+    ],
+    "hit": [
+     288.0,
+     52.0,
+     462.5,
+     231.5
+    ]
+   },
+   "footswitch": {
+    "x": 376.7,
+    "y": 1041.5,
+    "r": 67.5
+   },
+   "source": "Z1 nobar_options.build() numbers: prototype/_render/nobar_v4c_keep.json",
+   "modebar": {
+    "L": [
+     -4.5,
+     21.0
+    ],
+    "T": [
+     -2.0,
+     21.0
+    ],
+    "Z": [
+     -0.5,
+     21.0
+    ],
+    "frame_y": [
+     322.5,
+     495.0
+    ]
+   }
+  },
+  "v4c_nobar": {
+   "name": "v4c_nobar",
+   "mode_bar": false,
+   "panel": [
+    754.0,
+    936.5
+   ],
+   "plate": "plate_v4c_nobar.jpg",
+   "plate_px": [
+    1508,
+    1873
+   ],
+   "coin_px": 128.0,
+   "coins": [
+    [
+     134.5,
+     670.0
+    ],
+    [
+     377.0,
+     670.0
+    ],
+    [
+     619.5,
+     670.0
+    ]
+   ],
+   "gaps": {
+    "top": 34.0,
+    "words_to_tone": 34.0,
+    "ring_to_coins": 34.0,
+    "coins_to_footswitch": 34.0,
+    "bottom": 34.0
+   },
+   "y": {
+    "top_ring": 34.0,
+    "words_bottom": 288.5,
+    "tone_word_top": 322.5,
+    "tone_ring_bottom": 572.0,
+    "coin_top": 606.0,
+    "coin_bottom": 734.0,
+    "footswitch_top": 768.0,
+    "footswitch_bottom": 902.5
+   },
+   "knobs": {
+    "level": {
+     "x": 134.5,
+     "y": 140.5,
+     "half": 96.0,
+     "baked_deg": -2.45,
+     "r": 90.3
+    },
+    "zap": {
+     "x": 619.5,
+     "y": 141.0,
+     "half": 96.0,
+     "baked_deg": 90.22,
+     "r": 90.2
+    },
+    "tone": {
+     "x": 377.0,
+     "y": 466.0,
+     "half": 96.0,
+     "baked_deg": -0.3,
+     "r": 88.8
+    }
+   },
+   "switch": {
+    "x": 320.0,
+    "ball_y": [
+     80.5,
+     136.75,
+     195.0
+    ],
+    "ball_r": 18.6,
+    "ball_half": 22.0,
+    "ball_baked_y": 195.0,
+    "slot": [
+     299.0,
+     173.0,
+     341.0,
+     217.0
+    ],
+    "hit": [
+     288.0,
+     52.0,
+     462.5,
+     231.5
+    ]
+   },
+   "footswitch": {
+    "x": 376.7,
+    "y": 835.0,
+    "r": 67.5
+   },
+   "source": "Z1 nobar_options.build() numbers: prototype/_render/nobar_v4c_nobar.json"
+  }
+ },
+ "default": {
+  "keep": "P_keep",
+  "nobar": "P_nobar"
+ },
+ "pairs": {
+  "P": [
+   "P_keep",
+   "P_nobar"
+  ],
+  "v4c": [
+   "v4c_keep",
+   "v4c_nobar"
+  ]
+ },
+ "knob_sweep_deg": [
+  -135,
+  135
+ ],
+ "note": "All positions are 1x panel px (754 wide). Pictures are 2x. Made by prototype/scripts/export_assets.py from Z1 numbers; swap by rerunning plates.py and export_assets.py plates data."
+}

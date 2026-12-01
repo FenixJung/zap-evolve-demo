@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZAP + EVOLVE: try the plugin</title>
+<meta name="description" content="ZAP + EVOLVE guitar plugin by PVLSE LAB: prototype screen. Turn the knobs, flip the stage switch, press the footswitch.">
+<style>
+:root{--bg:#E6E3DE;--muted:#57534B;--focus:#8A600C}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:hidden;-webkit-font-smoothing:antialiased}
+.stagecol{width:100%;display:flex;justify-content:center}
+.stage{position:relative;max-width:754px;aspect-ratio:754/1307;user-select:none;-webkit-user-select:none;border-radius:10px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hit{position:absolute;touch-action:none;cursor:grab;border-radius:50%;background:transparent;border:0;padding:0}
+.hit.sw,.hit.ft{cursor:pointer}
+.hit.sw{border-radius:8px}
+.hit:active{cursor:grabbing}
+.hit:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.hint{margin:0;text-align:center;color:var(--muted);font-size:13px;max-width:40ch}
+</style>
+</head>
+<body>
+<div class="stagecol">
+  <div class="stage" id="stage">
+    <canvas id="cvBase" aria-hidden="true"></canvas>
+    <canvas id="cvLive" role="img" aria-label="ZAP + EVOLVE plugin panel"></canvas>
+    <button class="hit kb" data-k="L" role="slider" aria-valuemin="0" aria-valuemax="10" aria-label="LEVEL knob"></button>
+    <button class="hit kb" data-k="Z" role="slider" aria-valuemin="0" aria-valuemax="10" aria-label="ZAP knob"></button>
+    <button class="hit kb" data-k="T" role="slider" aria-valuemin="0" aria-valuemax="10" aria-label="TONE knob"></button>
+    <button class="hit sw" id="hitSw" role="slider" aria-valuemin="1" aria-valuemax="3" aria-label="STAGE switch"></button>
+    <button class="hit ft" id="hitFt" role="switch" aria-label="Footswitch"></button>
+  </div>
+</div>
+<p class="hint" id="hint">Drag a knob up or down. Tap the stage switch or the footswitch.</p>
+<div hidden>
+  <p id="stageNote"></p>
+  <aside class="ctrl">
+      <div class="grp">
+        <div class="lbl"><span lang="ko">버전</span><span lang="en">Version</span></div>
+        <div class="seg" id="segBar">
+          <button data-v="keep"><span lang="ko">모드 바 있음</span><span lang="en">With mode bar</span></button>
+          <button data-v="nobar"><span lang="ko">모드 바 없음</span><span lang="en">No mode bar</span></button>
+        </div>
+      </div>
+      <div class="grp mbopt">
+        <div class="lbl"><span lang="ko">ZAP 칸 번개 (모드 바)</span><span lang="en">ZAP cell bolt (mode bar)</span></div>
+        <div class="seg" id="segLv">
+          <button data-v="bolt"><span lang="ko">차오름</span><span lang="en">Fills</span></button>
+          <button data-v="boltbeat"><span lang="ko">박동 잔잔</span><span lang="en">Beat, soft</span></button>
+          <button data-v="boltbeat2"><span lang="ko">박동 세게</span><span lang="en">Beat, strong</span></button>
+        </div>
+      </div>
+      <div class="grp mbopt">
+        <div class="lbl"><span lang="ko">TONE 칸 그림 (모드 바)</span><span lang="en">TONE cell picture (mode bar)</span></div>
+        <div class="seg" id="segTp">
+          <button data-v="eqstage"><span lang="ko">EQ 단계별 (확정)</span><span lang="en">EQ per stage (picked)</span></button>
+          <button data-v="eqtilt"><span lang="ko">EQ 고음 쪽</span><span lang="en">EQ, highs</span></button>
+          <button data-v="sharp"><span lang="ko">날카로워짐</span><span lang="en">Sharper wave</span></button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="lbl"><span lang="ko">간격 (Z1 숫자)</span><span lang="en">Spacing (Z1's numbers)</span></div>
+        <div class="seg" id="segPair">
+          <button data-v="P"><span lang="ko">P · 54.5 px · 코인 154</span><span lang="en">P · 54.5 px · coin 154</span></button>
+          <button data-v="v4c"><span lang="ko">v4c · 34 px · 코인 128</span><span lang="en">v4c · 34 px · coin 128</span></button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="lbl"><span lang="ko">새</span><span lang="en">Bird</span></div>
+        <div class="seg" id="segBird">
+          <button data-v="2d">2D</button>
+          <button data-v="d2a"><span lang="ko">부조 D2a</span><span lang="en">Relief D2a</span></button>
+          <button data-v="d2b"><span lang="ko">부조 D2b</span><span lang="en">Relief D2b</span></button>
+        </div>
+      </div>
+      <div class="grp">
+        <div class="lbl">STAGE</div>
+        <div class="seg" id="segStage">
+          <button data-v="1"><span class="dot" style="background:var(--s1)"></span>1 ZAP</button>
+          <button data-v="2"><span class="dot" style="background:var(--s2)"></span>2 EVOLVE</button>
+          <button data-v="3"><span class="dot" style="background:var(--s3)"></span>3 ASCEND</button>
+        </div>
+      </div>
+      <div class="row2">
+        <button class="tog" id="btnFs" aria-pressed="true"><span>Footswitch</span><small id="fsTxt">&nbsp;</small></button>
+        <button class="tog" id="btnSnd" aria-pressed="true"><span><span lang="ko">소리</span><span lang="en">Sound</span></span><small id="sndTxt">&nbsp;</small></button>
+        <button class="tog wide" id="btnMot" aria-pressed="true"><span><span lang="ko">움직임</span><span lang="en">Motion</span></span><small id="motTxt">&nbsp;</small></button>
+      </div>
+      <div class="knobs">
+        <div class="kn"><label for="kL">LEVEL</label><input type="range" id="kL" min="0" max="10" step="0.1"><output for="kL" id="oL">10.0</output></div>
+        <div class="kn"><label for="kT">TONE</label><input type="range" id="kT" min="0" max="10" step="0.1"><output for="kT" id="oT">5.0</output></div>
+        <div class="kn"><label for="kZ">ZAP</label><input type="range" id="kZ" min="0" max="10" step="0.1"><output for="kZ" id="oZ">10.0</output></div>
+      </div>
+      <div class="readout" id="readout" aria-live="off">&nbsp;</div>
+      <label class="chk"><input type="checkbox" id="chkFit"><span><span lang="ko">한 화면에 맞추기 (기본은 실제 크기 1x)</span><span lang="en">Fit to the screen (default is real size, 1x)</span></span></label>
+    </aside>
+</div>
+<script>
+window.tx = function(ko, en){ return en; };
+window.__reserve = function(){ var h = document.getElementById('hint'); return 32 + 12 + (h ? h.offsetHeight : 20) + 2; };
+</script>
+<script src="modebar-2221.js"></script>
+<script>
+/* ZAP + EVOLVE prototype engine (Z6, 2026-11-30). Every position comes from layout.json, every electricity rule from elec.json.
+   Canvas units are 1x panel px (754 wide); pictures are 2x. Straight-alpha pictures, normal blend; neighbouring rows are cross-faded by adding
+   weighted premultiplied colour on a scratch canvas ('lighter'), then laid on the panel with normal blend. */
+(function(){
+  'use strict';
+  var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var S = {bar:'keep', pair:'P', bird:'d2b', stage:3, fs:true, sound:!RM, motion:!RM, zb:'boltbeat', tp:'eqstage', fit:false};
+  var tgt = {L:10, T:5, Z:10}, cur = {L:10, T:5, Z:10};
+  var LAY = null, EL = null, MBD = null, MB = null, L = null;
+  var stageEl = document.getElementById('stage'), cvB = document.getElementById('cvBase'), cvL = document.getElementById('cvLive');
+  var bx = cvB.getContext('2d'), lx = cvL.getContext('2d'), sc = 1, dirty = true, baseDirty = true;
+  var IMG = {}, ELEC = [], small = Math.min(screen.width || 800, screen.height || 800) < 700, ELIM = small ? 14 : 40;
+  var TAU = Math.PI*2, KEYS = {L:'level', T:'tone', Z:'zap'};
+  var env = 0, envL = 1, eyeLv = 0, bri = 1, pres = S.fs ? 1 : 0, lit = [0, 0, 0, 1], ballY = null, pressT = 0, clock = 0, last = 0, frame = -1;
+  var m = {t:0, ph:0, a:S.sound ? 1 : 0, loud:0};
+  var ou = mk(256), of_ = mk(256), oux = ou.getContext('2d'), ofx = of_.getContext('2d');
+  function mk(n){ var c = document.createElement('canvas'); c.width = c.height = n; return c; }
+  function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+  function ease(v, to, dt, tc){ return v + (to - v)*(1 - Math.exp(-dt/tc)); }
+  function T(ko, en){ return window.tx ? window.tx(ko, en) : ko; }
+
+  /* ---------- pictures */
+  function load(src, isElec){
+    var o = IMG[src]; if(o){ o.used = performance.now(); return o; }
+    o = {im:new Image(), ok:false, err:false, used:performance.now()}; IMG[src] = o; o.im.decoding = 'async';
+    o.im.onload = function(){ var done = function(){ o.ok = true; dirty = true; if(L && src === L.plate) baseDirty = true; status(); };
+      if(o.im.decode) o.im.decode().then(done, done); else done(); };
+    o.im.onerror = function(){ o.err = true; status(); };
+    o.im.src = src; if(isElec){ ELEC.push(src); evict(); }
+    return o;
+  }
+  function evict(){
+    var keep = needSet();
+    while(ELEC.length > ELIM){
+      var best = -1, bt = Infinity;
+      ELEC.forEach(function(s, j){ if(keep[s]) return; var t = IMG[s] ? IMG[s].used : 0; if(t < bt){ bt = t; best = j; } });
+      if(best < 0) break; var s = ELEC.splice(best, 1)[0]; if(IMG[s]){ IMG[s].im.src = ''; delete IMG[s]; }
+    }
+  }
+
+  /* ---------- knob rules (elec.json) */
+  function zapW(z){ if(z <= 0.001) return []; if(z < 2.5) return [[0, z/2.5]]; var u = (z - 2.5)/2.5, i = Math.floor(u), f = u - i; if(i >= 3) return [[3, 1]]; return f < 0.002 ? [[i, 1]] : [[i, 1 - f], [i + 1, f]]; }
+  function levW(l){ var u = l/5, i = Math.floor(u), f = u - i; if(i >= 2) return [[2, 1]]; return f < 0.002 ? [[i, 1]] : [[i, 1 - f], [i + 1, f]]; }
+  function toneW(t){ var a = EL ? EL.tone_fade : [[3.5, 0.5], [7.5, 0.5]], c1 = a[0][0], h1 = a[0][1], c2 = a[1][0], h2 = a[1][1];
+    if(t <= c1 - h1) return [['A', 1]]; if(t < c1 + h1){ var f = (t - (c1 - h1))/(2*h1); return [['A', 1 - f], ['B', f]]; }
+    if(t <= c2 - h2) return [['B', 1]]; if(t < c2 + h2){ var g = (t - (c2 - h2))/(2*h2); return [['B', 1 - g], ['C', g]]; } return [['C', 1]]; }
+  function effL(){ return cur.L*(0.7 + 0.3*envL); }      /* with sound the reach breathes between 70 % and 100 % of the knob; without sound it is the knob */
+  function mix(st){ var out = [], zw = zapW(cur.Z), lw = levW(effL()), tw = toneW(cur.T);
+    tw.forEach(function(t){ lw.forEach(function(l){ zw.forEach(function(z){ var w = t[1]*l[1]*z[1]; if(w > 0.003) out.push({T:t[0], L:l[0], Z:z[0], w:w, src:'elec/A' + st + '_t' + t[0] + '_l' + l[0] + '_z' + z[0] + '.webp'}); }); }); });
+    return out; }
+  function needSet(){ var o = {}; if(EL) mix(S.stage).forEach(function(e){ o[e.src] = 1; }); return o; }
+  /* the light that follows the electricity: the play data's per-frame gain, smoothed over 7 frames and its swing made 2.5 x larger
+     (checked on all 36 rows: at most 1.25 swings of 10 % per second, under the limit of 2) */
+  var LM = {};
+  function lightCurve(g){ var n = g.length, m = 0, i, k, out = []; for(i = 0; i < n; i++) m += g[i]; m /= n;
+    for(i = 0; i < n; i++){ var a = 0; for(k = -3; k <= 3; k++) a += g[(i + k + n) % n]; a /= 7; out.push(m*clamp(1 + 2.5*(a - m)/m, 0.4, 1.6)); } return out; }
+  function gainAt(st, f){ if(!EL) return 1; var zw = zapW(cur.Z), tw = toneW(cur.T), g = 0, s = 0, rows = [25, 50, 75, 100];
+    tw.forEach(function(t){ var key = 's' + st + '_tone' + t[0], gt = EL.gain[key]; zw.forEach(function(z){ var w = t[1]*z[1], r = String(rows[z[0]]), v = 1;
+      if(gt && gt[r]){ var id = key + '_' + r; if(!LM[id]) LM[id] = lightCurve(gt[r]); v = LM[id][f]; } g += v*w; s += w; }); });
+    return s > 0 ? g/s : 0; }
+  function zapTotal(){ return zapW(cur.Z).reduce(function(a, z){ return a + z[1]; }, 0); }
+
+  /* ---------- prefetch: the rest of the current stage's rows, one or two at a time */
+  var pq = [], pRun = 0;
+  function prefetch(){ if(!EL) return; pq = []; var tw = toneW(cur.T).map(function(t){ return t[0]; }), order = tw.concat(['A', 'B', 'C'].filter(function(x){ return tw.indexOf(x) < 0; }));
+    order.forEach(function(Tn, ti){ for(var l = 2; l >= 0; l--) for(var z = 3; z >= 0; z--){ if(small && ti > 0) continue; pq.push('elec/A' + S.stage + '_t' + Tn + '_l' + l + '_z' + z + '.webp'); } });
+    pump(); }
+  function pump(){ while(pRun < 2 && pq.length){ var s = pq.shift(); if(IMG[s]) continue; if(ELEC.length >= ELIM - 2) { pq = []; break; }
+      pRun++; var o = load(s, true); (function(o){ var t = setInterval(function(){ if(o.ok || o.err || !IMG[s]){ clearInterval(t); pRun--; setTimeout(pump, 60); } }, 120); })(o); } }
+
+  /* ---------- layout and sizing */
+  function lname(){ return S.pair + '_' + S.bar; }
+  function setLayout(){ L = LAY.layouts[lname()]; stageEl.style.aspectRatio = L.panel[0] + ' / ' + L.panel[1]; load(L.plate); ballY = L.switch.ball_y[S.stage - 1]; place(); resize(); note(); }
+  function resize(){ if(!L) return; var W = L.panel[0], H = L.panel[1], col = stageEl.parentNode.clientWidth - 2*parseFloat(getComputedStyle(stageEl.parentNode).paddingLeft || 0), w = Math.min(col, W);
+    w = Math.min(w, Math.max(160, (window.innerHeight - window.__reserve())*W/H));
+    stageEl.style.width = Math.floor(w) + 'px';
+    var dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(w*dpr), ph = Math.round(w*H/W*dpr);
+    if(cvB.width !== pw || cvB.height !== ph){ cvB.width = cvL.width = pw; cvB.height = cvL.height = ph; }
+    sc = pw/W; baseDirty = true; dirty = true; }
+  function drawBase(){ var o = IMG[L.plate]; bx.setTransform(1, 0, 0, 1, 0, 0); bx.fillStyle = '#1A1714'; bx.fillRect(0, 0, cvB.width, cvB.height);
+    if(o && o.ok){ bx.imageSmoothingQuality = 'high'; bx.drawImage(o.im, 0, 0, cvB.width, cvB.height); } baseDirty = !(o && o.ok); }
+  function pct(v, of){ return (v/of*100) + '%'; }
+  function place(){ var W = L.panel[0], H = L.panel[1];
+    [].forEach.call(document.querySelectorAll('.hit.kb'), function(b){ var k = L.knobs[KEYS[b.dataset.k]], r = k.r + 6;
+      b.style.left = pct(k.x - r, W); b.style.top = pct(k.y - r, H); b.style.width = pct(2*r, W); b.style.height = pct(2*r, H); });
+    var h = L.switch.hit, s = document.getElementById('hitSw'); s.style.left = pct(h[0], W); s.style.top = pct(h[1], H); s.style.width = pct(h[2] - h[0], W); s.style.height = pct(h[3] - h[1], H);
+    var f = L.footswitch, ft = document.getElementById('hitFt'), r = f.r + 4; ft.style.left = pct(f.x - r, W); ft.style.top = pct(f.y - r, H); ft.style.width = pct(2*r, W); ft.style.height = pct(2*r, H); }
+
+  /* ---------- drawing */
+  function piece(src, x, y, half, alpha){ var o = load(src); if(!o.ok || alpha <= 0.001) return; lx.globalAlpha = Math.min(1, alpha); lx.drawImage(o.im, x - half, y - half, 2*half, 2*half); lx.globalAlpha = 1; }
+  function drawKnobs(){ ['L', 'T', 'Z'].forEach(function(k){ var K = L.knobs[KEYS[k]], h = K.half, n = KEYS[k];
+      piece('knob_' + n + '.webp', K.x, K.y, h, 1);
+      var p = load('ptr_' + n + '.webp'); if(p.ok){ lx.save(); lx.translate(K.x, K.y); lx.rotate((LAY.knob_sweep_deg[0] + (LAY.knob_sweep_deg[1] - LAY.knob_sweep_deg[0])*cur[k]/10)*Math.PI/180); lx.drawImage(p.im, -h, -h, 2*h, 2*h); lx.restore(); }
+      piece('cap_' + n + '.webp', K.x, K.y, h, 1); }); }
+  function drawSwitch(){ var w = L.switch, s = load('sw_slot.webp'), b = load('sw_ball.webp'); if(!s.ok || !b.ok) return;
+    lx.drawImage(s.im, w.slot[0], w.slot[1], w.slot[2] - w.slot[0], w.slot[3] - w.slot[1]);
+    lx.save(); lx.shadowColor = 'rgba(0,0,0,0.45)'; lx.shadowBlur = 4*sc; lx.shadowOffsetY = 1.5*sc; lx.drawImage(b.im, w.x - w.ball_half, ballY - w.ball_half, 2*w.ball_half, 2*w.ball_half); lx.restore(); }
+  function drawFoot(){ if(pressT <= 0) return; var f = L.footswitch, a = 0.28*Math.min(1, pressT/0.08), g = lx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r*0.62);
+    g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); lx.fillStyle = g; lx.beginPath(); lx.arc(f.x, f.y, f.r*0.62, 0, TAU); lx.fill(); }
+  var BG = mk(1), proxy = null;
+  function mbCtx(){ if(proxy) return proxy; var t = lx;
+    proxy = new Proxy(t, {get:function(o, p){ var v = o[p]; if(p === 'drawImage') return function(im){ if(im === BG) return; return o.drawImage.apply(o, arguments); }; return typeof v === 'function' ? v.bind(o) : v; },
+                          set:function(o, p, v){ o[p] = v; return true; }}); return proxy; }
+  function drawBar(){ if(!L.mode_bar || !MB) return; var DIR = {L:'needle', T:S.tp, Z:S.zb}, col = {mode:'heat'};      /* Z4's PICK (needle = LEVEL, bolt = ZAP) with colour rule 'heat'; the ZAP bolt and the TONE picture switchable */
+    ['L', 'T', 'Z'].forEach(function(k){ var o = L.modebar[k], d = {L:'none', T:'none', Z:'none'}; d[k] = DIR[k];
+      MB.draw(mbCtx(), {L:cur.L, T:cur.T, Z:cur.Z, dir:d, m:m, col:col, stage:S.stage}, {vx:-o[0], vy:-o[1], vw:L.panel[0], vh:L.panel[1], dx:0, dy:0, s:sc}); });
+    lx.setTransform(sc, 0, 0, sc, 0, 0); }
+  function drawCoins(f){ var R = L.coin_px/2;
+    for(var st = 1; st <= 3; st++){
+      var c = L.coins[st - 1], X = c[0], Y = c[1], a = lit[st], on = a*pres;
+      var lay = function(n, span, al){ var o = load('coin/A' + st + '_' + n + '.webp'); if(!o.ok || al <= 0.001) return; lx.globalAlpha = Math.min(1, al); lx.drawImage(o.im, X - span*R/2, Y - span*R/2, span*R, span*R); lx.globalAlpha = 1; };
+      lay('shadow', 2.4, 1); lay('coin', 2.0, 1);
+      var e = null, g = 0, zt = 0;
+      if(on > 0.002 && EL){ e = compose(st, f); g = Math.min(1, 0.9*gainAt(st, f)*bri); zt = zapTotal(); }
+      if(e){ lay('glow', 3.4, on*g*zt); if(e.u){ lx.globalAlpha = on; lx.drawImage(ou, X - 1.7*R, Y - 1.7*R, 3.4*R, 3.4*R); lx.globalAlpha = 1; } }
+      lay(S.bird === '2d' ? 'bird' : 'bird_' + S.bird, 2.0, 1);
+      lay('eye', 2.0, a*eyeLv);
+      if(e){ lay('light', 2.0, on*g*zt); if(e.f){ lx.globalAlpha = on; lx.drawImage(of_, X - 1.7*R, Y - 1.7*R, 3.4*R, 3.4*R); lx.globalAlpha = 1; } }
+    } }
+  function compose(st, f){ var list = mix(st), tot = 0, got = [], gs = 0;
+    list.forEach(function(e){ tot += e.w; var o = load(e.src, true); if(o.ok){ got.push([e, o]); gs += e.w; } });
+    if(!got.length) return null; var k = tot/gs, col = f % 6, row = Math.floor(f/6), front = EL.front[String(st)], hasU = false, hasF = false;
+    [oux, ofx].forEach(function(x){ x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, 256, 256); x.globalCompositeOperation = 'lighter'; });
+    got.forEach(function(p){ var w = p[0].w*k; oux.globalAlpha = w; oux.drawImage(p[1].im, col*256, row*256, 256, 256, 0, 0, 256, 256); hasU = true;
+      if(front && p[1].im.naturalHeight > 1024){ ofx.globalAlpha = w; ofx.drawImage(p[1].im, col*256, (row + 4)*256, 256, 256, 0, 0, 256, 256); hasF = true; } });
+    return {u:hasU, f:hasF}; }
+  function draw(f){ if(!L) return; if(baseDirty) drawBase();
+    lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, cvL.width, cvL.height); lx.setTransform(sc, 0, 0, sc, 0, 0); lx.imageSmoothingQuality = 'high';
+    drawKnobs(); drawSwitch(); drawFoot(); drawBar(); drawCoins(f); }
+
+  /* ---------- time */
+  var roT = 0;
+  function tick(now){ requestAnimationFrame(tick); var dt = Math.min(0.05, Math.max(0, (now - last)/1000)); last = now; if(!L) return;
+    var moving = false;
+    ['L', 'T', 'Z'].forEach(function(k){ if(Math.abs(tgt[k] - cur[k]) > 0.004){ cur[k] = ease(cur[k], tgt[k], dt, 0.055); moving = true; } else if(cur[k] !== tgt[k]){ cur[k] = tgt[k]; moving = true; } });
+    var live = S.fs && S.sound && S.motion;      /* sound needs motion: with motion off nothing moves */
+    var envT = live ? 0.5 + 0.5*(0.6*Math.sin(TAU*clock/3.7) + 0.4*Math.sin(TAU*clock/2.3 + 1)) : 0;
+    var e0 = env; env = ease(env, envT, dt, envT > env ? 0.15 : 0.4); if(Math.abs(env - e0) > 0.0005) moving = true;
+    var lT = live ? env : 1, l0 = envL; envL = ease(envL, lT, dt, 0.3); if(Math.abs(envL - lT) < 0.001) envL = lT; if(envL !== l0) moving = true;
+    var bT = live ? 0.85 + 0.3*env : 1, b0 = bri; bri = ease(bri, bT, dt, 0.3); if(Math.abs(bri - bT) < 0.001) bri = bT; if(bri !== b0) moving = true;
+    var y0 = eyeLv; eyeLv = ease(eyeLv, S.fs ? 0.35 + 0.65*env : 0, dt, 0.1); if(Math.abs(eyeLv - y0) > 0.0005) moving = true;
+    var pT = S.fs ? 1 : 0, p0 = pres; pres = ease(pres, pT, dt, S.fs ? 0.1 : 0.13); if(Math.abs(pres - pT) < 0.002) pres = pT; if(pres !== p0) moving = true;      /* the electricity is there whenever the pedal is on, sound or not */
+    for(var st = 1; st <= 3; st++){ var to = st === S.stage ? 1 : 0, l0 = lit[st]; lit[st] = ease(lit[st], to, dt, 0.08); if(Math.abs(lit[st] - to) < 0.002) lit[st] = to; if(lit[st] !== l0) moving = true; }
+    var by = L.switch.ball_y[S.stage - 1]; if(Math.abs(ballY - by) > 0.05){ ballY = ease(ballY, by, dt, 0.04); moving = true; } else if(ballY !== by){ ballY = by; moving = true; }
+    if(pressT > 0){ pressT = Math.max(0, pressT - dt); moving = true; }
+    if(live){ m.t += dt; m.ph = ((m.t/2) % 1 + 1) % 1; }
+    m.a = ease(m.a, live ? 1 : 0, dt, 0.25); if(Math.abs(m.a - (live ? 1 : 0)) < 0.004) m.a = live ? 1 : 0;
+    m.loud = ease(m.loud, live ? (0.6*Math.sin(TAU*m.t/3.7) + 0.4*Math.sin(TAU*m.t/2.3 + 1))*m.a : 0, dt, 0.15); if(!live && Math.abs(m.loud) < 0.003) m.loud = 0;
+    if(L.mode_bar && (live || m.a > 0 || m.loud !== 0)) moving = true;
+    if(S.motion) clock += dt; var f = Math.floor(clock*24) % 24, anyLit = pres > 0.002;
+    if(f !== frame && anyLit){ frame = f; moving = true; }
+    if(moving || dirty || baseDirty){ dirty = false; draw(frame < 0 ? 0 : frame); }
+    roT += dt; if(roT > 0.12){ roT = 0; readout(); } }
+
+  /* ---------- controls */
+  function setK(k, v, fromSlider){ v = Math.round(clamp(v, 0, 10)*100)/100; tgt[k] = v; var sl = document.getElementById('k' + k), out = document.getElementById('o' + k);
+    if(!fromSlider) sl.value = v; out.textContent = v.toFixed(1);
+    var hb = document.querySelector('.hit.kb[data-k="' + k + '"]'); hb.setAttribute('aria-valuenow', v.toFixed(1)); evict(); }
+  function setStage(n){ n = clamp(Math.round(n), 1, 3); if(n === S.stage) return; S.stage = n; sync(); prefetch(); }
+  function sync(){ seg('segBar', S.bar); seg('segPair', S.pair); seg('segBird', S.bird); seg('segStage', String(S.stage)); seg('segLv', S.zb); seg('segTp', S.tp); [].forEach.call(document.querySelectorAll('.mbopt'), function(g){ g.hidden = S.bar !== 'keep'; });
+    var fb = document.getElementById('btnFs'), sb = document.getElementById('btnSnd'), ft = document.getElementById('hitFt'), sw = document.getElementById('hitSw');
+    fb.setAttribute('aria-pressed', S.fs ? 'true' : 'false'); sb.setAttribute('aria-pressed', S.sound ? 'true' : 'false'); ft.setAttribute('aria-checked', S.fs ? 'true' : 'false');
+    document.getElementById('fsTxt').textContent = S.fs ? T('켜짐', 'On') : T('bypass', 'Bypass');
+    document.getElementById('sndTxt').textContent = S.sound ? (S.motion ? T('켜짐 (입력 흉내)', 'On (stand-in input)') : T('켜짐, 움직임 꺼져 멈춤', 'On, paused (motion off)')) : T('꺼짐', 'Off');
+    var mb = document.getElementById('btnMot'); mb.setAttribute('aria-pressed', S.motion ? 'true' : 'false');
+    document.getElementById('motTxt').textContent = S.motion ? T('켜짐: 전기 24 fps 루프', 'On: electricity loops at 24 fps') : (RM ? T('꺼짐 (기기의 움직임 줄이기). 누르면 켜짐', 'Off (device set to reduce motion). Tap to play') : T('꺼짐: 정지 프레임', 'Off: still frame'));
+    sw.setAttribute('aria-valuenow', String(S.stage)); sw.setAttribute('aria-valuetext', 'Stage ' + S.stage); dirty = true; note(); }
+  function seg(id, v){ [].forEach.call(document.querySelectorAll('#' + id + ' button'), function(b){ b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'); }); }
+  function note(){ if(!L) return; var g = L.gaps, gv = Object.keys(g).map(function(k){ return g[k]; });
+    document.getElementById('stageNote').textContent = T('패널 ', 'Panel ') + L.panel[0] + ' × ' + L.panel[1] + ' · ' + T('코인 ', 'coin ') + L.coin_px + ' px · ' + T('간격 ', 'gaps ') + gv.join(' / ') + ' px'; }
+  function pctTxt(list, names){ return list.map(function(e){ return names(e[0]) + (list.length > 1 ? ' ' + Math.round(e[1]*100) + '%' : ''); }).join(' + '); }
+  function readout(){ if(!EL) return; var need = mix(S.stage), ok = need.filter(function(e){ return IMG[e.src] && IMG[e.src].ok; }).length, zr = [25, 50, 75, 100], lr = [0, 5, 10];
+    var tn = {A:T('arcs (A)', 'arcs (A)'), B:T('forks (B)', 'forks (B)'), C:T('trees (C)', 'trees (C)')};
+    var z = zapW(cur.Z), html = '<b>TONE ' + cur.T.toFixed(1) + '</b> → ' + pctTxt(toneW(cur.T), function(t){ return tn[t]; }) + '<br>' +
+      '<b>ZAP ' + cur.Z.toFixed(1) + '</b> → ' + (z.length ? pctTxt(z, function(i){ return zr[i] + '%'; }) + (z.length === 1 && z[0][1] < 1 ? ' × ' + z[0][1].toFixed(2) : '') : T('전기 없음', 'no electricity')) + '<br>' +
+      '<b>LEVEL ' + cur.L.toFixed(1) + '</b>' + (Math.abs(effL() - cur.L) > 0.05 ? T(' × 소리 = ', ' × sound = ') + effL().toFixed(1) : '') + ' → ' + T('줄 ', 'row ') + pctTxt(levW(effL()), function(i){ return 'L' + lr[i]; }) + '<br>' +
+      T('프레임 ', 'frame ') + (Math.max(0, frame) + 1) + '/24 · gain ' + gainAt(S.stage, Math.max(0, frame)).toFixed(3) + ' · ' + T('전기 그림 ', 'sheets ') + ok + '/' + need.length;
+    var r = document.getElementById('readout'); if(r.innerHTML !== html) r.innerHTML = html; }
+  function status(){ dirty = true; }
+
+  function bind(){
+    ['L', 'T', 'Z'].forEach(function(k){ var sl = document.getElementById('k' + k); sl.value = tgt[k]; sl.addEventListener('input', function(){ setK(k, +sl.value, true); }); setK(k, tgt[k]); });
+    function segClick(id, fn){ document.getElementById(id).addEventListener('click', function(e){ var b = e.target.closest('button'); if(b) fn(b.dataset.v); }); }
+    segClick('segBar', function(v){ if(S.bar === v) return; S.bar = v; setLayout(); sync(); });
+    segClick('segPair', function(v){ if(S.pair === v) return; S.pair = v; setLayout(); sync(); });
+    segClick('segBird', function(v){ S.bird = v; for(var i = 1; i <= 3; i++) load('coin/A' + i + '_' + (v === '2d' ? 'bird' : 'bird_' + v) + '.webp'); sync(); });
+    segClick('segStage', function(v){ setStage(+v); });
+    document.getElementById('btnFs').addEventListener('click', function(){ S.fs = !S.fs; pressT = 0.16; sync(); });
+    document.getElementById('btnSnd').addEventListener('click', function(){ S.sound = !S.sound; sync(); });
+    document.getElementById('btnMot').addEventListener('click', function(){ S.motion = !S.motion; sync(); });
+    segClick('segLv', function(v){ S.zb = v; sync(); });
+    segClick('segTp', function(v){ S.tp = v; sync(); });
+    document.getElementById('chkFit').addEventListener('change', function(e){ S.fit = e.target.checked; resize(); });
+    [].forEach.call(document.querySelectorAll('.hit.kb'), function(b){ var k = b.dataset.k, st = null;
+      b.addEventListener('pointerdown', function(e){ st = {x:e.clientX, y:e.clientY, v:tgt[k]}; try{ b.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); b.focus({preventScroll:true}); });
+      b.addEventListener('pointermove', function(e){ if(!st) return; var d = (st.y - e.clientY) + (e.clientX - st.x), span = e.shiftKey ? 800 : 200; setK(k, st.v + d/span*10); });
+      var end = function(){ st = null; }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+      b.addEventListener('keydown', function(e){ var s = e.shiftKey ? 0.1 : 0.5, v = tgt[k], n = null;
+        if(e.key === 'ArrowUp' || e.key === 'ArrowRight') n = v + s; else if(e.key === 'ArrowDown' || e.key === 'ArrowLeft') n = v - s; else if(e.key === 'PageUp') n = v + 2; else if(e.key === 'PageDown') n = v - 2; else if(e.key === 'Home') n = 0; else if(e.key === 'End') n = 10;
+        if(n !== null){ e.preventDefault(); setK(k, n); } }); });
+    var sw = document.getElementById('hitSw');
+    sw.addEventListener('click', function(e){ var r = sw.getBoundingClientRect(); if(!r.height) return; var y = L.switch.hit[1] + (e.clientY - r.top)/r.height*(L.switch.hit[3] - L.switch.hit[1]), best = 0;
+      if(e.detail === 0){ setStage(S.stage % 3 + 1); return; }
+      L.switch.ball_y.forEach(function(b, i){ if(Math.abs(b - y) < Math.abs(L.switch.ball_y[best] - y)) best = i; }); setStage(best + 1); });
+    sw.addEventListener('keydown', function(e){ if(e.key === 'ArrowUp' || e.key === 'ArrowLeft'){ e.preventDefault(); setStage(S.stage - 1); } else if(e.key === 'ArrowDown' || e.key === 'ArrowRight'){ e.preventDefault(); setStage(S.stage + 1); } });
+    document.getElementById('hitFt').addEventListener('click', function(){ S.fs = !S.fs; pressT = 0.16; sync(); });
+    window.addEventListener('resize', resize);
+    if(window.ResizeObserver) new ResizeObserver(function(){ resize(); }).observe(stageEl.parentNode);
+    if(window.onLang) window.onLang(function(){ sync(); readout(); });
+  }
+
+  window.__zp = {IMG:IMG, S:S, cur:cur, layout:function(){ return L; }, draw:function(){ draw(Math.max(0, frame)); }};   /* for checking in the console */
+  function start(){
+    Promise.all(['layout.json', 'elec.json', 'modebar_live.json'].map(function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); }))
+      .then(function(a){ LAY = a[0]; EL = a[1]; MBD = a[2];
+        ['knob_level', 'knob_zap', 'knob_tone', 'ptr_level', 'ptr_zap', 'ptr_tone', 'cap_level', 'cap_zap', 'cap_tone', 'sw_slot', 'sw_ball'].forEach(function(n){ load(n + '.webp'); });
+        for(var i = 1; i <= 3; i++) ['shadow', 'coin', 'glow', S.bird === '2d' ? 'bird' : 'bird_' + S.bird, 'eye', 'light'].forEach(function(n){ load('coin/A' + i + '_' + n + '.webp'); });
+        var off = new Image(), full = new Image(), n = 2; [off, full].forEach(function(im){ im.onload = function(){ if(--n === 0 && window.ModeBar){ MB = window.ModeBar(MBD, {bg:BG, off:off, full:full}); dirty = true; } }; });
+        off.src = 'live_bolt_off.png'; full.src = 'live_bolt_full.png';
+        bind(); setLayout(); sync(); mix(S.stage).forEach(function(e){ load(e.src, true); });
+        setTimeout(prefetch, 800); 
+        requestAnimationFrame(function(t){ last = t; tick(t); }); })
+      .catch(function(err){ document.getElementById('stageNote').textContent = T('불러오기 실패: ', 'Could not load: ') + err.message; });
+  }
+  start();
+})();
+</script>
+</body>
+</html>

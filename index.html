@@ -135,7 +135,7 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
     var o = IMG[src]; if(o){ o.used = performance.now(); return o; }
     o = {im:new Image(), ok:false, err:false, used:performance.now()}; IMG[src] = o; o.im.decoding = 'async';
     o.im.onload = function(){ var done = function(){ o.ok = true; dirty = true; if(L && src === L.plate) baseDirty = true; status(); };
-      if(isElec && window.createImageBitmap) createImageBitmap(o.im).then(function(b){ o.bm = b; try{ oux.drawImage(b, 0, 0, 1, 1, 0, 0, 1, 1); }catch(_){} done(); }, function(){ (o.im.decode ? o.im.decode() : Promise.resolve()).then(done, done); }); else if(o.im.decode) o.im.decode().then(done, done); else done(); };
+      if(isElec && window.createImageBitmap) createImageBitmap(o.im).then(function(b){ o.bm = b; try{ oux.drawImage(b, 0, 0, 1, 1, 0, 0, 1, 1); }catch(_){} done(); }, function(){ (o.im.decode ? o.im.decode() : Promise.resolve()).then(done, done); }); else if(o.im.decode) o.im.decode().then(done, done); else done(); };      /* electricity sheets: decoded ahead into ImageBitmaps, so the first draw of a row does not stall a knob (was 60-80 ms each) */
     o.im.onerror = function(){ o.err = true; status(); };
     o.im.src = src; if(isElec){ ELEC.push(src); evict(); }
     return o;

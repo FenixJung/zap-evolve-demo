@@ -135,7 +135,7 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
     var o = IMG[src]; if(o){ o.used = performance.now(); return o; }
     o = {im:new Image(), ok:false, err:false, used:performance.now()}; IMG[src] = o; o.im.decoding = 'async';
     o.im.onload = function(){ var done = function(){ o.ok = true; dirty = true; if(L && src === L.plate) baseDirty = true; status(); };
-      if(o.im.decode) o.im.decode().then(done, done); else done(); };
+      if(isElec && window.createImageBitmap) createImageBitmap(o.im).then(function(b){ o.bm = b; try{ oux.drawImage(b, 0, 0, 1, 1, 0, 0, 1, 1); }catch(_){} done(); }, function(){ (o.im.decode ? o.im.decode() : Promise.resolve()).then(done, done); }); else if(o.im.decode) o.im.decode().then(done, done); else done(); };
     o.im.onerror = function(){ o.err = true; status(); };
     o.im.src = src; if(isElec){ ELEC.push(src); evict(); }
     return o;
@@ -145,7 +145,7 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
     while(ELEC.length > ELIM){
       var best = -1, bt = Infinity;
       ELEC.forEach(function(s, j){ if(keep[s]) return; var t = IMG[s] ? IMG[s].used : 0; if(t < bt){ bt = t; best = j; } });
-      if(best < 0) break; var s = ELEC.splice(best, 1)[0]; if(IMG[s]){ IMG[s].im.src = ''; delete IMG[s]; }
+      if(best < 0) break; var s = ELEC.splice(best, 1)[0]; if(IMG[s]){ if(IMG[s].bm) IMG[s].bm.close(); IMG[s].im.src = ''; delete IMG[s]; }
     }
   }
 
@@ -232,8 +232,8 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
     list.forEach(function(e){ tot += e.w; var o = load(e.src, true); if(o.ok){ got.push([e, o]); gs += e.w; } });
     if(!got.length) return null; var k = tot/gs, col = f % 6, row = Math.floor(f/6), front = EL.front[String(st)], hasU = false, hasF = false;
     [oux, ofx].forEach(function(x){ x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, 256, 256); x.globalCompositeOperation = 'lighter'; });
-    got.forEach(function(p){ var w = p[0].w*k; oux.globalAlpha = w; oux.drawImage(p[1].im, col*256, row*256, 256, 256, 0, 0, 256, 256); hasU = true;
-      if(front && p[1].im.naturalHeight > 1024){ ofx.globalAlpha = w; ofx.drawImage(p[1].im, col*256, (row + 4)*256, 256, 256, 0, 0, 256, 256); hasF = true; } });
+    got.forEach(function(p){ var w = p[0].w*k; oux.globalAlpha = w; oux.drawImage(p[1].bm || p[1].im, col*256, row*256, 256, 256, 0, 0, 256, 256); hasU = true;
+      if(front && p[1].im.naturalHeight > 1024){ ofx.globalAlpha = w; ofx.drawImage(p[1].bm || p[1].im, col*256, (row + 4)*256, 256, 256, 0, 0, 256, 256); hasF = true; } });
     return {u:hasU, f:hasF}; }
   function draw(f){ if(!L) return; if(baseDirty) drawBase();
     lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, cvL.width, cvL.height); lx.setTransform(sc, 0, 0, sc, 0, 0); lx.imageSmoothingQuality = 'high';

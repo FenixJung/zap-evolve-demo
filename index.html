@@ -200,9 +200,9 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
   /* ---------- drawing */
   function piece(src, x, y, half, alpha){ var o = load(src); if(!o.ok || alpha <= 0.001) return; lx.globalAlpha = Math.min(1, alpha); lx.drawImage(o.im, x - half, y - half, 2*half, 2*half); lx.globalAlpha = 1; }
   function drawKnobs(){ ['L', 'T', 'Z'].forEach(function(k){ var K = L.knobs[KEYS[k]], h = K.half, n = KEYS[k];
-      piece('knob_' + n + '.webp', K.x, K.y, h, 1);
-      var p = load('ptr_' + n + '.webp'); if(p.ok){ lx.save(); lx.translate(K.x, K.y); lx.rotate((LAY.knob_sweep_deg[0] + (LAY.knob_sweep_deg[1] - LAY.knob_sweep_deg[0])*cur[k]/10)*Math.PI/180); lx.drawImage(p.im, -h, -h, 2*h, 2*h); lx.restore(); }
-      piece('cap_' + n + '.webp', K.x, K.y, h, 1); }); }
+      piece('knob_' + n + '.webp', K.x, K.y, h, 1); piece('cap_' + n + '.webp', K.x, K.y, h, 1);      // body and cap stay still (the cap's light never turns)
+      var p = load('line_' + n + '.webp'); if(p.ok){ var dx = K.cap_dx || 0, dy = K.cap_dy || 0;     // the black line turns round the cap's centre (Z4, 2026-12-03)
+        lx.save(); lx.translate(K.x + dx, K.y + dy); lx.rotate((LAY.knob_sweep_deg[0] + (LAY.knob_sweep_deg[1] - LAY.knob_sweep_deg[0])*cur[k]/10)*Math.PI/180); lx.drawImage(p.im, -h - dx, -h - dy, 2*h, 2*h); lx.restore(); } }); }
   function drawSwitch(){ var w = L.switch, s = load('sw_slot.webp'), b = load('sw_ball.webp'); if(!s.ok || !b.ok) return;
     lx.drawImage(s.im, w.slot[0], w.slot[1], w.slot[2] - w.slot[0], w.slot[3] - w.slot[1]);
     lx.save(); lx.shadowColor = 'rgba(0,0,0,0.45)'; lx.shadowBlur = 4*sc; lx.shadowOffsetY = 1.5*sc; lx.drawImage(b.im, w.x - w.ball_half, ballY - w.ball_half, 2*w.ball_half, 2*w.ball_half); lx.restore(); }
@@ -324,7 +324,7 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
   function start(){
     Promise.all(['layout.json', 'elec.json', 'modebar_live.json'].map(function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); }))
       .then(function(a){ LAY = a[0]; EL = a[1]; MBD = a[2]; mix(S.stage).forEach(function(e){ load(e.src, true); });
-        ['knob_level', 'knob_zap', 'knob_tone', 'ptr_level', 'ptr_zap', 'ptr_tone', 'cap_level', 'cap_zap', 'cap_tone', 'sw_slot', 'sw_ball'].forEach(function(n){ load(n + '.webp'); });
+        ['knob_level', 'knob_zap', 'knob_tone', 'cap_level', 'cap_zap', 'cap_tone', 'line_level', 'line_zap', 'line_tone', 'sw_slot', 'sw_ball'].forEach(function(n){ load(n + '.webp'); });
         for(var i = 1; i <= 3; i++) ['shadow', 'coin', 'glow', S.bird === '2d' ? 'bird' : 'bird_' + S.bird, 'eye', 'light'].forEach(function(n){ load('coin/A' + i + '_' + n + '.webp'); });
         var off = new Image(), full = new Image(), n = 2; [off, full].forEach(function(im){ im.onload = function(){ if(--n === 0 && window.ModeBar){ MB = window.ModeBar(MBD, {bg:BG, off:off, full:full}); dirty = true; } }; });
         off.src = 'live_bolt_off.png'; full.src = 'live_bolt_full.png';

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZAP + EVOLVE: try the plugin</title>
 <meta name="description" content="ZAP + EVOLVE guitar plugin by PVLSE LAB: prototype screen. Turn the knobs, flip the stage switch, press the footswitch.">
-<link rel="preload" as="image" href="elec/A3_tB_l2_z3.webp" fetchpriority="high">
-<link rel="preload" as="image" href="elec/A3_tB_l1_z3.webp" fetchpriority="high">
+<link rel="preload" as="image" href="elec/A3_tB_l2_z3.png" fetchpriority="high">
+<link rel="preload" as="image" href="elec/A3_tB_l1_z3.png" fetchpriority="high">
 <style>
 :root{--bg:#E6E3DE;--muted:#57534B;--focus:#8A600C}
 [hidden]{display:none!important}
@@ -157,7 +157,7 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
     if(t <= c2 - h2) return [['B', 1]]; if(t < c2 + h2){ var g = (t - (c2 - h2))/(2*h2); return [['B', 1 - g], ['C', g]]; } return [['C', 1]]; }
   function effL(){ return cur.L*(0.7 + 0.3*envL); }      /* with sound the reach breathes between 70 % and 100 % of the knob; without sound it is the knob */
   function mix(st){ var out = [], zw = zapW(cur.Z), lw = levW(effL()), tw = toneW(cur.T);
-    tw.forEach(function(t){ lw.forEach(function(l){ zw.forEach(function(z){ var w = t[1]*l[1]*z[1]; if(w > 0.003) out.push({T:t[0], L:l[0], Z:z[0], w:w, src:'elec/A' + st + '_t' + t[0] + '_l' + l[0] + '_z' + z[0] + '.webp'}); }); }); });
+    tw.forEach(function(t){ lw.forEach(function(l){ zw.forEach(function(z){ var w = t[1]*l[1]*z[1]; if(w > 0.003) out.push({T:t[0], L:l[0], Z:z[0], w:w, src:'elec/A' + st + '_t' + t[0] + '_l' + l[0] + '_z' + z[0] + '.png'}); }); }); });
     return out; }
   function needSet(){ var o = {}; if(EL) mix(S.stage).forEach(function(e){ o[e.src] = 1; }); return o; }
   /* the light that follows the electricity: the play data's per-frame gain, smoothed over 7 frames and its swing made 2.5 x larger
@@ -174,7 +174,7 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
   /* ---------- prefetch: the rest of the current stage's rows, one or two at a time */
   var pq = [], pRun = 0;
   function prefetch(){ if(!EL) return; pq = []; var tw = toneW(cur.T).map(function(t){ return t[0]; }), order = tw.concat(['A', 'B', 'C'].filter(function(x){ return tw.indexOf(x) < 0; }));
-    order.forEach(function(Tn, ti){ for(var l = 2; l >= 0; l--) for(var z = 3; z >= 0; z--){ if(small && ti > 0) continue; pq.push('elec/A' + S.stage + '_t' + Tn + '_l' + l + '_z' + z + '.webp'); } });
+    order.forEach(function(Tn, ti){ for(var l = 2; l >= 0; l--) for(var z = 3; z >= 0; z--){ if(small && ti > 0) continue; pq.push('elec/A' + S.stage + '_t' + Tn + '_l' + l + '_z' + z + '.png'); } });
     pump(); }
   function pump(){ while(pRun < 2 && pq.length){ var s = pq.shift(); if(IMG[s]) continue; if(ELEC.length >= ELIM - 2) { pq = []; break; }
       pRun++; var o = load(s, true); (function(o){ var t = setInterval(function(){ if(o.ok || o.err || !IMG[s]){ clearInterval(t); pRun--; setTimeout(pump, 60); } }, 120); })(o); } }
@@ -200,10 +200,10 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
   /* ---------- drawing */
   function piece(src, x, y, half, alpha){ var o = load(src); if(!o.ok || alpha <= 0.001) return; lx.globalAlpha = Math.min(1, alpha); lx.drawImage(o.im, x - half, y - half, 2*half, 2*half); lx.globalAlpha = 1; }
   function drawKnobs(){ ['L', 'T', 'Z'].forEach(function(k){ var K = L.knobs[KEYS[k]], h = K.half, n = KEYS[k];
-      piece('knob_' + n + '.webp', K.x, K.y, h, 1); piece('cap_' + n + '.webp', K.x, K.y, h, 1);      // body and cap stay still (the cap's light never turns)
-      var p = load('line_' + n + '.webp'); if(p.ok){ var dx = K.cap_dx || 0, dy = K.cap_dy || 0;     // the black line turns round the cap's centre (Z4, 2026-12-03)
+      piece('knob_' + n + '.png', K.x, K.y, h, 1); piece('cap_' + n + '.png', K.x, K.y, h, 1);      // body and cap stay still (the cap's light never turns)
+      var p = load('line_' + n + '.png'); if(p.ok){ var dx = K.cap_dx || 0, dy = K.cap_dy || 0;     // the black line turns round the cap's centre (Z4, 2026-12-03)
         lx.save(); lx.translate(K.x + dx, K.y + dy); lx.rotate((LAY.knob_sweep_deg[0] + (LAY.knob_sweep_deg[1] - LAY.knob_sweep_deg[0])*cur[k]/10)*Math.PI/180); lx.drawImage(p.im, -h - dx, -h - dy, 2*h, 2*h); lx.restore(); } }); }
-  function drawSwitch(){ var w = L.switch, s = load('sw_slot.webp'), b = load('sw_ball.webp'); if(!s.ok || !b.ok) return;
+  function drawSwitch(){ var w = L.switch, s = load('sw_slot.png'), b = load('sw_ball.png'); if(!s.ok || !b.ok) return;
     lx.drawImage(s.im, w.slot[0], w.slot[1], w.slot[2] - w.slot[0], w.slot[3] - w.slot[1]);
     lx.save(); lx.shadowColor = 'rgba(0,0,0,0.45)'; lx.shadowBlur = 4*sc; lx.shadowOffsetY = 1.5*sc; lx.drawImage(b.im, w.x - w.ball_half, ballY - w.ball_half, 2*w.ball_half, 2*w.ball_half); lx.restore(); }
   function drawFoot(){ if(pressT <= 0) return; var f = L.footswitch, a = 0.28*Math.min(1, pressT/0.08), g = lx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r*0.62);
@@ -219,7 +219,7 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
   function drawCoins(f){ var R = L.coin_px/2;
     for(var st = 1; st <= 3; st++){
       var c = L.coins[st - 1], X = c[0], Y = c[1], a = lit[st], on = a*pres;
-      var lay = function(n, span, al){ var o = load('coin/A' + st + '_' + n + '.webp'); if(!o.ok || al <= 0.001) return; lx.globalAlpha = Math.min(1, al); lx.drawImage(o.im, X - span*R/2, Y - span*R/2, span*R, span*R); lx.globalAlpha = 1; };
+      var lay = function(n, span, al){ var o = load('coin/A' + st + '_' + n + '.png'); if(!o.ok || al <= 0.001) return; lx.globalAlpha = Math.min(1, al); lx.drawImage(o.im, X - span*R/2, Y - span*R/2, span*R, span*R); lx.globalAlpha = 1; };
       lay('shadow', 2.4, 1); lay('coin', 2.0, 1);
       var e = null, g = 0, zt = 0;
       if(on > 0.002 && EL){ e = compose(st, f); g = Math.min(1, 0.9*gainAt(st, f)*bri); zt = zapTotal(); }
@@ -294,7 +294,7 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
     function segClick(id, fn){ document.getElementById(id).addEventListener('click', function(e){ var b = e.target.closest('button'); if(b) fn(b.dataset.v); }); }
     segClick('segBar', function(v){ if(S.bar === v) return; S.bar = v; setLayout(); sync(); });
     segClick('segPair', function(v){ if(S.pair === v) return; S.pair = v; setLayout(); sync(); });
-    segClick('segBird', function(v){ S.bird = v; for(var i = 1; i <= 3; i++) load('coin/A' + i + '_' + (v === '2d' ? 'bird' : 'bird_' + v) + '.webp'); sync(); });
+    segClick('segBird', function(v){ S.bird = v; for(var i = 1; i <= 3; i++) load('coin/A' + i + '_' + (v === '2d' ? 'bird' : 'bird_' + v) + '.png'); sync(); });
     segClick('segStage', function(v){ setStage(+v); });
     document.getElementById('btnFs').addEventListener('click', function(){ S.fs = !S.fs; pressT = 0.16; sync(); });
     document.getElementById('btnSnd').addEventListener('click', function(){ S.sound = !S.sound; sync(); });
@@ -324,8 +324,8 @@ window.__reserve = function(){ var h = document.getElementById('hint'); return 3
   function start(){
     Promise.all(['layout.json', 'elec.json', 'modebar_live.json'].map(function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); }))
       .then(function(a){ LAY = a[0]; EL = a[1]; MBD = a[2]; mix(S.stage).forEach(function(e){ load(e.src, true); });
-        ['knob_level', 'knob_zap', 'knob_tone', 'cap_level', 'cap_zap', 'cap_tone', 'line_level', 'line_zap', 'line_tone', 'sw_slot', 'sw_ball'].forEach(function(n){ load(n + '.webp'); });
-        for(var i = 1; i <= 3; i++) ['shadow', 'coin', 'glow', S.bird === '2d' ? 'bird' : 'bird_' + S.bird, 'eye', 'light'].forEach(function(n){ load('coin/A' + i + '_' + n + '.webp'); });
+        ['knob_level', 'knob_zap', 'knob_tone', 'cap_level', 'cap_zap', 'cap_tone', 'line_level', 'line_zap', 'line_tone', 'sw_slot', 'sw_ball'].forEach(function(n){ load(n + '.png'); });
+        for(var i = 1; i <= 3; i++) ['shadow', 'coin', 'glow', S.bird === '2d' ? 'bird' : 'bird_' + S.bird, 'eye', 'light'].forEach(function(n){ load('coin/A' + i + '_' + n + '.png'); });
         var off = new Image(), full = new Image(), n = 2; [off, full].forEach(function(im){ im.onload = function(){ if(--n === 0 && window.ModeBar){ MB = window.ModeBar(MBD, {bg:BG, off:off, full:full}); dirty = true; } }; });
         off.src = 'live_bolt_off.png'; full.src = 'live_bolt_full.png';
         bind(); setLayout(); sync(); mix(S.stage).forEach(function(e){ load(e.src, true); });

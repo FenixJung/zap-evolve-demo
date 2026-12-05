@@ -7,7 +7,7 @@
     754.0,
     1307.0
    ],
-   "plate": "plate_P_keep.jpg",
+   "plate": "plate_P_keep.png",
    "plate_px": [
     1508,
     2614
@@ -126,7 +126,7 @@
     754.0,
     1080.0
    ],
-   "plate": "plate_P_nobar.jpg",
+   "plate": "plate_P_nobar.png",
    "plate_px": [
     1508,
     2160
@@ -226,7 +226,7 @@
     754.0,
     1143.0
    ],
-   "plate": "plate_v4c_keep.jpg",
+   "plate": "plate_v4c_keep.png",
    "plate_px": [
     1508,
     2286
@@ -345,7 +345,7 @@
     754.0,
     936.5
    ],
-   "plate": "plate_v4c_nobar.jpg",
+   "plate": "plate_v4c_nobar.png",
    "plate_px": [
     1508,
     1873
